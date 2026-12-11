@@ -1,0 +1,4 @@
+[component]
+name="SigmaOS-log"
+tier=1
+language="rust"
