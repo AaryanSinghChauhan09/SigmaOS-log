@@ -118,8 +118,7 @@ impl Entry {
         let needle = format!(r#""{key}":"#);
         let start = json.find(&needle)? + needle.len();
         let rest = &json[start..];
-        if rest.starts_with('"') {
-            let inner = &rest[1..];
+        if let Some(inner) = rest.strip_prefix('"') {
             inner.find('"').map(|e| &inner[..e])
         } else {
             rest.find([',', '}']).map(|e| &rest[..e])
@@ -206,7 +205,7 @@ fn main() -> ExitCode {
     if args.first().map(|s| s.as_str()) == Some("write") {
         let unit = match opt(&args, "--unit") {
             Some(u) => u,
-            None => return fail("write requires --unit"),
+            None => usage(),
         };
         let lvl_s = opt(&args, "--level").unwrap_or_else(|| "info".into());
         let level = match Level::parse(&lvl_s) {
