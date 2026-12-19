@@ -1,6 +1,6 @@
 ---
 name: sigmaos-log-maintenance
-description: Maintain SigmaOS-log (system): Maintain SigmaOS-log implementation, tests, security, and SigmaOS fleet parity.
+description: "Maintain SigmaOS-log (system): Maintain SigmaOS-log implementation, tests, security, and SigmaOS fleet parity."
 ---
 
 # SigmaOS-log Maintenance & Parity Skill
