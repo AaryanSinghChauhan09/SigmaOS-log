@@ -1,4 +1,5 @@
 [component]
 name="SigmaOS-log"
+description = "Structured system logging daemon for SigmaOS"
 tier=1
 language="rust"
