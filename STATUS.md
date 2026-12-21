@@ -3,7 +3,7 @@
 ## Component
 
 - **Name:** SigmaOS-log
-- **Description:** 
+- **Description:** Structured system logging daemon for SigmaOS
 - **Manifest:** `COMPONENT.toml`
 - **Agent rules:** `AGENTS.md`
 
