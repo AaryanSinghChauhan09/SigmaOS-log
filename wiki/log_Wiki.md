@@ -1,6 +1,6 @@
 # SigmaOS-log Component Wiki
 
-SigmaOS SigmaOS-log component
+Structured system logging daemon for SigmaOS
 
 ## Overview
 
