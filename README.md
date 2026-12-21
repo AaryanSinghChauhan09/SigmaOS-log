@@ -5,6 +5,16 @@
 - **Implementation:** Rust crate — 1 source file(s), ~419 non-empty LOC
 - **Tests:** none detected
 
+## CLI
+
+```
+sigmaos-log — structured system logging
+
+Usage:
+  sigmaos-log [--unit U] [--level L] [--lines N] [--json] [-f]
+  sigmaos-log write --unit U --level L <message>
+```
+
 ## Build & Test
 
 ```sh
