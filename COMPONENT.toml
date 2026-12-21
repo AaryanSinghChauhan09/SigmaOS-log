@@ -3,3 +3,7 @@ name="SigmaOS-log"
 description = "Structured system logging daemon for SigmaOS"
 tier=1
 language="rust"
+
+[maturity]
+status = "Alpha"
+test_evidence = "cargo test"
