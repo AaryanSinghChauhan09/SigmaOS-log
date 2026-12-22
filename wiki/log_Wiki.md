@@ -6,7 +6,7 @@ Structured system logging daemon for SigmaOS
 
 SigmaOS-log is a SigmaOS component. **Language:** rust · **Tier:** 1
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-log`, `journalctl`
 
 **Depends on:** (none)
 

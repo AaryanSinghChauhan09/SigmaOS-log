@@ -4,6 +4,10 @@ description = "Structured system logging daemon for SigmaOS"
 tier=1
 language="rust"
 
+[contract]
+provides = ["sigmaos-log", "journalctl"]
+depends_on = []
+
 [maturity]
 status = "Alpha"
 test_evidence = "cargo test"
