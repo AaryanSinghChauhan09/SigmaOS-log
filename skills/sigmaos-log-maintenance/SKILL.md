@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-log` code, tests, manifests, or docum
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 1 |
-| **Provides** | None declared |
+| **Provides** | "sigmaos-log", "journalctl" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
