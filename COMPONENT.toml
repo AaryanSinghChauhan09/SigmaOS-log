@@ -1,6 +1,7 @@
 [component]
 name="SigmaOS-log"
 description = "Structured system logging daemon for SigmaOS"
+license = "GPL-3.0-or-later"
 tier=1
 language="rust"
 
