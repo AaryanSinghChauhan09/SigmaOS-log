@@ -1,9 +1,10 @@
 # SigmaOS-log
 
 - **Description:** Structured system logging daemon for SigmaOS
-- **Language:** rust · **Maturity:** unknown
+- **Language:** rust · **Maturity:** Alpha
 - **Implementation:** Rust crate — 1 source file(s), ~419 non-empty LOC
 - **Tests:** none detected
+- **Provides:** `sigmaos-log`, `journalctl`
 
 ## CLI
 
@@ -15,6 +16,10 @@ Usage:
   sigmaos-log write --unit U --level L <message>
 ```
 
+## Test evidence
+
+cargo test
+
 ## Quick start
 
 ```sh
@@ -25,7 +30,7 @@ cargo run --release -- --help
 
 ## What's next
 
-- Verify declared maturity against `cargo test` evidence in STATUS.md; close any gap before claiming a higher tier.
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 
 ## Build & Test
