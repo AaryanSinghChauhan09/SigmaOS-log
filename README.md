@@ -3,7 +3,7 @@
 - **Description:** Structured system logging daemon for SigmaOS
 - **Language:** rust · **Maturity:** Alpha
 - **Implementation:** Rust crate — 1 source file(s), ~419 non-empty LOC
-- **Tests:** none detected
+- **Tests:** inline/unit tests detected
 - **Provides:** `sigmaos-log`, `journalctl`
 
 ## CLI
