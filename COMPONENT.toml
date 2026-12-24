@@ -11,4 +11,4 @@ depends_on = []
 
 [maturity]
 status = "Alpha"
-test_evidence = "cargo test"
+test_evidence = "cargo test: 13 tests incl. JSONL journal persistence round-trip, malformed-line tolerance, capacity eviction; clippy/fmt clean"

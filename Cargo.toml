@@ -3,9 +3,9 @@ name="sigmaos-log"
 version="0.1.0"
 edition="2021"
 license="GPL-3.0-or-later"
+repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-log"
 description="Structured system logging daemon for SigmaOS"
 [[bin]]
 name="sigmaos-log"
 path="src/main.rs"
 [dependencies]
-serde={version="1.0",features=["derive"]}

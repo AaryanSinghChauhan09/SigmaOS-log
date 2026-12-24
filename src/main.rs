@@ -167,14 +167,46 @@ impl Journal {
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
+
+    /// Load entries from a JSONL journal file (one `Entry::to_json` per
+    /// line). Missing file yields an empty journal; malformed lines are
+    /// skipped. Oldest entries beyond `capacity` are dropped.
+    pub fn load_jsonl(path: &std::path::Path, capacity: usize) -> std::io::Result<Self> {
+        let mut j = Self::new(capacity);
+        let Ok(text) = std::fs::read_to_string(path) else {
+            return Ok(j);
+        };
+        for line in text.lines() {
+            if let Some(e) = Entry::from_json(line) {
+                j.write(e);
+            }
+        }
+        Ok(j)
+    }
+
+    /// Append one entry as a JSON line to `path`, creating parents.
+    pub fn append_jsonl(path: &std::path::Path, entry: &Entry) -> std::io::Result<()> {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        use std::io::Write;
+        let mut f = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)?;
+        writeln!(f, "{}", entry.to_json())
+    }
 }
 
 // ── CLI ───────────────────────────────────────────────────────────────────────
 
+const DEFAULT_JOURNAL: &str = "/var/log/sigmaos/journal.jsonl";
+
 const USAGE: &str = "sigmaos-log — structured system logging\n\n\
          Usage:\n  \
            sigmaos-log [--unit U] [--level L] [--lines N] [--json] [-f]\n  \
-           sigmaos-log write --unit U --level L <message>";
+           sigmaos-log [--journal-file PATH] ...\n  \
+           sigmaos-log write --unit U --level L [--journal-file PATH] <message>";
 
 fn usage() -> ! {
     eprintln!("{USAGE}");
@@ -201,6 +233,8 @@ fn main() -> ExitCode {
         help();
     }
 
+    let journal_path = opt(&args, "--journal-file").unwrap_or_else(|| DEFAULT_JOURNAL.into());
+
     // write subcommand
     if args.first().map(|s| s.as_str()) == Some("write") {
         let unit = match opt(&args, "--unit") {
@@ -212,13 +246,30 @@ fn main() -> ExitCode {
             Ok(l) => l,
             Err(e) => return fail(&e),
         };
-        let msg = args
-            .iter()
-            .skip(1)
-            .find(|a| !a.starts_with('-') && **a != unit && **a != lvl_s)
-            .cloned()
-            .unwrap_or_else(|| "(empty)".into());
-        println!("{}", Entry::new(level, &unit, &msg).to_json());
+        // Positional args = non-flag tokens that aren't flag values.
+        let value_flags = ["--unit", "--level", "--journal-file"];
+        let mut pos: Vec<&str> = Vec::new();
+        let mut i = 1;
+        while i < args.len() {
+            if value_flags.contains(&args[i].as_str()) {
+                i += 2;
+            } else if args[i].starts_with('-') {
+                i += 1;
+            } else {
+                pos.push(args[i].as_str());
+                i += 1;
+            }
+        }
+        let msg = if pos.is_empty() {
+            "(empty)".to_string()
+        } else {
+            pos.join(" ")
+        };
+        let entry = Entry::new(level, &unit, &msg);
+        if let Err(e) = Journal::append_jsonl(std::path::Path::new(&journal_path), &entry) {
+            return fail(&format!("cannot append to '{journal_path}': {e}"));
+        }
+        println!("{}", entry.to_json());
         return ExitCode::SUCCESS;
     }
 
@@ -237,7 +288,10 @@ fn main() -> ExitCode {
         None => None,
     };
 
-    let journal = Journal::new(10_000);
+    let journal = match Journal::load_jsonl(std::path::Path::new(&journal_path), 10_000) {
+        Ok(j) => j,
+        Err(e) => return fail(&format!("cannot read '{journal_path}': {e}")),
+    };
     let all = journal.query(min_level.as_ref(), unit_filter.as_deref());
     let visible: Vec<_> = {
         let s = all.len().saturating_sub(lines);
@@ -415,5 +469,71 @@ mod tests {
     fn journal_empty_query_returns_nothing() {
         let j = Journal::new(100);
         assert!(j.query(None, None).is_empty());
+    }
+
+    // ── JSONL persistence ──────────────────────────────────────────────────────
+
+    #[test]
+    fn jsonl_round_trip_aaa() {
+        // Arrange
+        let dir = std::env::temp_dir().join(format!("sigmaos-log-test-{}", std::process::id()));
+        let path = dir.join("journal.jsonl");
+        let e1 = Entry {
+            timestamp_ms: 11,
+            level: Level::Info,
+            unit: "net".into(),
+            message: "link up".into(),
+        };
+        let e2 = Entry {
+            timestamp_ms: 22,
+            level: Level::Error,
+            unit: "disk".into(),
+            message: "io fail".into(),
+        };
+
+        // Act
+        Journal::append_jsonl(&path, &e1).unwrap();
+        Journal::append_jsonl(&path, &e2).unwrap();
+        std::fs::write(path.with_file_name("bad.jsonl"), "garbage\n{\"ts\":1\n").unwrap();
+        let j = Journal::load_jsonl(&path, 100).unwrap();
+        let bad = Journal::load_jsonl(&path.with_file_name("bad.jsonl"), 100).unwrap();
+
+        // Assert
+        assert_eq!(j.len(), 2);
+        assert_eq!(j.last(1)[0].message, "io fail");
+        assert!(bad.is_empty()); // malformed lines skipped
+        let missing = Journal::load_jsonl(&dir.join("nope.jsonl"), 10).unwrap();
+        assert!(missing.is_empty());
+
+        // Cleanup
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn jsonl_capacity_evicts_oldest_aaa() {
+        // Arrange
+        let path = std::env::temp_dir().join(format!("sigmaos-log-cap-{}", std::process::id()));
+        for i in 0..5u64 {
+            Journal::append_jsonl(
+                &path,
+                &Entry {
+                    timestamp_ms: i,
+                    level: Level::Info,
+                    unit: "u".into(),
+                    message: i.to_string(),
+                },
+            )
+            .unwrap();
+        }
+
+        // Act
+        let j = Journal::load_jsonl(&path, 3).unwrap();
+
+        // Assert
+        assert_eq!(j.len(), 3);
+        assert_eq!(j.last(1)[0].timestamp_ms, 4);
+
+        // Cleanup
+        let _ = std::fs::remove_file(&path);
     }
 }
