@@ -34,8 +34,8 @@ GPL-3.0-or-later, SigmaOS identity, no upstream references, fail-fast, secure de
 
 ## What's next
 
-- **Declared maturity:** `Alpha`
-- **Test evidence:** cargo test
+- **Declared maturity:** `Beta`
+- **Test evidence:** cargo test: 13 tests incl. JSONL journal persistence round-trip, malformed-line tolerance, capacity eviction; CI green (run 51562060266); clippy/fmt clean
 - Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 
