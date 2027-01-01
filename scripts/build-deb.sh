@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: Structured system logging daemon for SigmaOS
- Structured system logging daemon for SigmaOS
+ SigmaOS component: Structured system logging daemon for SigmaOS
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
