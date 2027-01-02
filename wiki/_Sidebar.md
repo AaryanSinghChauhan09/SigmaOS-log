@@ -1,6 +1,7 @@
 ## SigmaOS-log
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-log — Development Plan
 - [log_Wiki](log_Wiki.md) — SigmaOS-log Component Wiki
 
 ## Fleet
